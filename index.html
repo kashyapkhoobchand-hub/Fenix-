@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taqueria Fenix — East Austin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #E8400A;
+    --ember: #F97316;
+    --gold: #F5B800;
+    --dark: #0D0A07;
+    --charcoal: #1A1410;
+    --warm: #2A1F14;
+    --cream: #F5EDD6;
+    --muted: #A89070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(to bottom, rgba(13,10,7,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--fire); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    transition: opacity 0.2s, color 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 80%, rgba(232,64,10,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 30% 60%, rgba(245,184,0,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 30%, rgba(249,115,22,0.08) 0%, transparent 50%),
+      var(--dark);
+  }
+
+  /* Animated fire embers */
+  .embers {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ember {
+    position: absolute;
+    bottom: -10px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--ember);
+    animation: rise linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+    50% { opacity: 0.5; }
+    100% { transform: translateY(-100vh) translateX(40px) scale(0); opacity: 0; }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 16vw, 14rem);
+    line-height: 0.88;
+    letter-spacing: -2px;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+    position: relative;
+  }
+
+  .hero-title .fire-word {
+    color: var(--fire);
+    display: block;
+    -webkit-text-stroke: 2px var(--fire);
+    text-shadow: 0 0 80px rgba(232,64,10,0.6), 0 0 140px rgba(232,64,10,0.3);
+  }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--muted);
+    margin-top: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--fire);
+    color: white;
+    padding: 1rem 2.5rem;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.2s;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+
+  .btn-primary:hover { background: var(--ember); transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--cream);
+    padding: 1rem 2.5rem;
+    border: 1px solid rgba(245,237,214,0.3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.5;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    background: var(--fire);
+    padding: 0.8rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .marquee-inner {
+    display: inline-flex;
+    animation: marquee 18s linear infinite;
+  }
+
+  .marquee-inner span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.9);
+    padding: 0 2.5rem;
+  }
+
+  .marquee-inner .sep { color: var(--gold); opacity: 0.8; }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── ABOUT ── */
+  .about {
+    padding: 8rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-badge {
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: var(--warm);
+    border: 2px solid rgba(232,64,10,0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .about-badge::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 1px dashed rgba(245,184,0,0.2);
+    animation: spin 20s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .about-badge-icon {
+    font-size: 5rem;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .about-badge-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--gold);
+  }
+
+  .about-badge-label {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    padding: 0 2rem;
+  }
+
+  .about-rating {
+    position: absolute;
+    bottom: 20px;
+    right: -20px;
+    background: var(--fire);
+    padding: 0.8rem 1.2rem;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+
+  .about-rating-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    line-height: 1;
+    color: white;
+  }
+
+  .about-rating-stars { font-size: 0.7rem; color: var(--gold); }
+  .about-rating-label { font-size: 0.6rem; color: rgba(255,255,255,0.7); letter-spacing: 1px; text-transform: uppercase; }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--fire);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  .about-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(245,237,214,0.7);
+    margin-bottom: 2rem;
+  }
+
+  .about-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .fact {
+    padding: 1rem;
+    border: 1px solid rgba(245,237,214,0.08);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .fact-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--ember);
+    line-height: 1;
+  }
+
+  .fact-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* ── MENU ── */
+  .menu-section {
+    background: var(--charcoal);
+    padding: 8rem 3rem;
+  }
+
+  .menu-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .menu-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 4rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 0.8rem 1.8rem;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(245,237,214,0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    margin: 2px;
+  }
+
+  .tab:hover { color: var(--cream); border-color: rgba(245,237,214,0.3); }
+  .tab.active { background: var(--fire); color: white; border-color: var(--fire); }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+
+  .menu-item {
+    background: var(--warm);
+    padding: 1.5rem;
+    border: 1px solid rgba(245,237,214,0.06);
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+    overflow: hidden;
+  }
+
+  .menu-item::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--fire);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    transform-origin: bottom;
+  }
+
+  .menu-item:hover { transform: translateY(-3px); border-color: rgba(232,64,10,0.3); }
+  .menu-item:hover::after { transform: scaleY(1); }
+
+  .item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+    color: var(--cream);
+  }
+
+  .item-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 0.8rem;
+  }
+
+  .item-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  /* ── SPECIALS ── */
+  .specials {
+    padding: 8rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .specials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .special-card {
+    position: relative;
+    padding: 2.5rem 2rem;
+    overflow: hidden;
+    background: var(--warm);
+  }
+
+  .special-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top left, rgba(232,64,10,0.15), transparent 70%);
+  }
+
+  .special-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem;
+    line-height: 1;
+    color: rgba(232,64,10,0.1);
+    position: absolute;
+    top: -1rem;
+    right: 1rem;
+    pointer-events: none;
+  }
+
+  .special-emoji { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+
+  .special-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.8rem;
+    color: var(--cream);
+  }
+
+  .special-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── REVIEWS ── */
+  .reviews {
+    background: var(--charcoal);
+    padding: 8rem 3rem;
+    overflow: hidden;
+  }
+
+  .reviews-header { text-align: center; margin-bottom: 4rem; }
+
+  .reviews-track {
+    display: flex;
+    gap: 2rem;
+    animation: slideReviews 25s linear infinite;
+    width: max-content;
+  }
+
+  .reviews-track:hover { animation-play-state: paused; }
+
+  @keyframes slideReviews {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .review-card {
+    width: 360px;
+    flex-shrink: 0;
+    background: var(--warm);
+    padding: 2rem;
+    border: 1px solid rgba(245,237,214,0.06);
+    position: relative;
+  }
+
+  .review-quote {
+    font-size: 3rem;
+    line-height: 0.5;
+    color: var(--fire);
+    opacity: 0.5;
+    margin-bottom: 0.5rem;
+  }
+
+  .review-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(245,237,214,0.8);
+    margin-bottom: 1.5rem;
+  }
+
+  .review-stars { color: var(--gold); font-size: 0.8rem; margin-bottom: 0.4rem; }
+  .review-author { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+  /* ── LOCATION ── */
+  .location {
+    padding: 8rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .location-info h2 { margin-bottom: 2.5rem; }
+
+  .location-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+  }
+
+  .location-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(232,64,10,0.15);
+    border: 1px solid rgba(232,64,10,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .location-item-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .location-item-val {
+    font-size: 0.95rem;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+
+  .hours-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .hour-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(245,237,214,0.06);
+    color: rgba(245,237,214,0.7);
+  }
+
+  .hour-row .day { color: var(--muted); }
+
+  .map-placeholder {
+    background: var(--warm);
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(245,237,214,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(45deg, transparent 49%, rgba(232,64,10,0.05) 50%, transparent 51%),
+      linear-gradient(-45deg, transparent 49%, rgba(232,64,10,0.05) 50%, transparent 51%);
+    background-size: 40px 40px;
+  }
+
+  .map-pin { font-size: 4rem; margin-bottom: 1rem; }
+  .map-address {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    text-align: center;
+    color: var(--cream);
+  }
+  .map-link {
+    margin-top: 1rem;
+    color: var(--fire);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(232,64,10,0.3);
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+  }
+  .map-link:hover { border-color: var(--fire); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: rgba(0,0,0,0.6);
+    border-top: 1px solid rgba(245,237,214,0.06);
+    padding: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+
+  .footer-logo span { color: var(--fire); }
+
+  .footer-tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--cream); }
+
+  .footer-social {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .social-btn {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(245,237,214,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    color: var(--muted);
+  }
+
+  .social-btn:hover { border-color: var(--fire); background: rgba(232,64,10,0.1); color: var(--fire); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: rgba(245,237,214,0.08); }
+  .divider-icon { color: var(--fire); font-size: 1rem; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about, .location { grid-template-columns: 1fr; gap: 3rem; }
+    .specials-grid { grid-template-columns: 1fr; }
+    .about, .specials, .location, .menu-section, .reviews { padding: 5rem 1.5rem; }
+    .hero-title { font-size: clamp(4rem, 20vw, 8rem); }
+    .hero-cta { flex-direction: column; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Fenix<span>🔥</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#specials">Specials</a></li>
+    <li><a href="#location">Find Us</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="embers" id="embers"></div>
+
+  <p class="hero-eyebrow">East Austin's Hidden Gem · Since East 5th St</p>
+  <h1 class="hero-title">
+    Taqueria
+    <span class="fire-word">Fenix</span>
+  </h1>
+  <p class="hero-sub">Fresh. Authentic. Made with Love. — <em>Lo mejor de lo mejor, hecho con amor.</em></p>
+
+  <div class="hero-cta">
+    <a href="#menu" class="btn-primary">View Menu</a>
+    <a href="#location" class="btn-outline">Find Us</a>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>Tacos</span><span class="sep">🔥</span>
+    <span>Birria</span><span class="sep">🔥</span>
+    <span>Al Pastor</span><span class="sep">🔥</span>
+    <span>Horchata Coffee</span><span class="sep">🔥</span>
+    <span>Migas</span><span class="sep">🔥</span>
+    <span>Quesabirria</span><span class="sep">🔥</span>
+    <span>Aguas Frescas</span><span class="sep">🔥</span>
+    <span>Chilaquiles</span><span class="sep">🔥</span>
+    <span>Campechano</span><span class="sep">🔥</span>
+    <!-- duplicate for seamless loop -->
+    <span>Tacos</span><span class="sep">🔥</span>
+    <span>Birria</span><span class="sep">🔥</span>
+    <span>Al Pastor</span><span class="sep">🔥</span>
+    <span>Horchata Coffee</span><span class="sep">🔥</span>
+    <span>Migas</span><span class="sep">🔥</span>
+    <span>Quesabirria</span><span class="sep">🔥</span>
+    <span>Aguas Frescas</span><span class="sep">🔥</span>
+    <span>Chilaquiles</span><span class="sep">🔥</span>
+    <span>Campechano</span><span class="sep">🔥</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-visual fade-in">
+    <div class="about-badge">
+      <div class="about-badge-icon">🔥</div>
+      <div class="about-badge-num">4.8</div>
+      <div class="about-badge-label">Google Rating · 256+ Reviews</div>
+    </div>
+    <div class="about-rating">
+      <div class="about-rating-num">4.8★</div>
+      <div class="about-rating-stars">★★★★★</div>
+      <div class="about-rating-label">Google Reviews</div>
+    </div>
+  </div>
+
+  <div class="about-content fade-in">
+    <p class="section-label">Our Story</p>
+    <h2 class="section-title">Born from <em>Fire</em>, Built on Flavor</h2>
+    <p class="about-text">Taqueria Fenix rises from East Austin's vibrant taco culture. Parked on East 5th Street, we serve fresh and authentic Mexican food made with love every single day — from sunrise breakfast tacos to late-night birria.</p>
+    <p class="about-text">Whether it's the legendary Al Pastor with pineapple and lime, the rich Quesabirria dripping in consommé, or the iconic Horchata Coffee that'll stop you in your tracks — every bite is crafted with intention and soul.</p>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-icon">🌮</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="about-facts">
+      <div class="fact">
+        <div class="fact-val">2</div>
+        <div class="fact-label">Austin Locations</div>
+      </div>
+      <div class="fact">
+        <div class="fact-val">$3</div>
+        <div class="fact-label">Breakfast Taco</div>
+      </div>
+      <div class="fact">
+        <div class="fact-val">7AM</div>
+        <div class="fact-label">Opens Daily</div>
+      </div>
+      <div class="fact">
+        <div class="fact-val">🐾</div>
+        <div class="fact-label">Dog Friendly</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-header fade-in">
+    <p class="section-label">What We Serve</p>
+    <h2 class="section-title">The <em>Menu</em></h2>
+  </div>
+
+  <div class="menu-tabs fade-in">
+    <button class="tab active" onclick="switchTab('breakfast')">Breakfast</button>
+    <button class="tab" onclick="switchTab('tacos')">Tacos</button>
+    <button class="tab" onclick="switchTab('supertacos')">Super Tacos</button>
+    <button class="tab" onclick="switchTab('plates')">Plates</button>
+    <button class="tab" onclick="switchTab('drinks')">Drinks</button>
+  </div>
+
+  <!-- BREAKFAST -->
+  <div id="breakfast" class="menu-panel active">
+    <div class="menu-grid">
+      <div class="menu-item"><div class="item-name">Breakfast Taco</div><div class="item-desc">Choose 3 ingredients: egg, bacon, potato, ham, chorizo, sausage, beans, cheese</div><div class="item-price">$3.00</div></div>
+      <div class="menu-item"><div class="item-name">Migas Taco</div><div class="item-desc">Tortilla chips, egg, tomato, cilantro, onion, jalapeño</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Migas Plate</div><div class="item-desc">Scrambled eggs, tortilla chips, tomato, onion, jalapeño, cilantro, rice & beans</div><div class="item-price">$10.00</div></div>
+      <div class="menu-item"><div class="item-name">Chilaquiles</div><div class="item-desc">Tortilla chips, red or green sauce, sour cream, cheese & choice of chicken or steak</div><div class="item-price">$12.50</div></div>
+      <div class="menu-item"><div class="item-name">Huevos Rancheros</div><div class="item-desc">3 eggs, 2 slices of bacon, 2 tortillas with rice and beans</div><div class="item-price">$9.99</div></div>
+      <div class="menu-item"><div class="item-name">Mexican Omelette</div><div class="item-desc">2 tortillas, rice, beans, Monterey Jack cheese. Option: bacon, sausage, chorizo, veggies</div><div class="item-price">$10.99</div></div>
+      <div class="menu-item"><div class="item-name">Breakfast Burrito</div><div class="item-desc">Egg, potato, cheese & choice of chorizo, sausage or bacon</div><div class="item-price">$9.99</div></div>
+    </div>
+  </div>
+
+  <!-- TACOS -->
+  <div id="tacos" class="menu-panel">
+    <div class="menu-grid">
+      <div class="menu-item"><div class="item-name">Chicken Taco</div><div class="item-desc">With avocado, cilantro, fresh onion</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Pastor Taco</div><div class="item-desc">With onion, cilantro, pineapple and lime</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Steak Taco</div><div class="item-desc">Fresh onions, cilantro, avocado</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Barbacoa</div><div class="item-desc">With cilantro, onion and lime</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Carnitas</div><div class="item-desc">With cilantro, onion and lime</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Chicharron</div><div class="item-desc">Green or red sauce, onion and cilantro</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Birria Taco</div><div class="item-desc">Fresh onion, cilantro, and lime</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Ground Beef Taco</div><div class="item-desc">Classic taco with fresh toppings</div><div class="item-price">$4.00</div></div>
+    </div>
+  </div>
+
+  <!-- SUPER TACOS -->
+  <div id="supertacos" class="menu-panel">
+    <div class="menu-grid">
+      <div class="menu-item"><div class="item-name">Taco Fenix 🌟</div><div class="item-desc">Steak or chicken, carrot, mushroom, cauliflower, onion, bell peppers, avocado</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Campechano Taco</div><div class="item-desc">Steak, chorizo, cilantro & lime</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Fish Taco</div><div class="item-desc">Tilapia, purple & green cabbage, pineapple pico, avocado, lime</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Poblano Chicken</div><div class="item-desc">Chicken, Monterrey Cheese, Lettuce and Tomato</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Quesabirria 🔥</div><div class="item-desc">Stewed beef, cheese, onion, cilantro and lime</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Gringa</div><div class="item-desc">Choice of meat with melted Monterrey Jack cheese (shrimp available)</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Camarón Taco</div><div class="item-desc">Shrimp taco with fresh toppings</div><div class="item-price">$5.00</div></div>
+    </div>
+  </div>
+
+  <!-- PLATES -->
+  <div id="plates" class="menu-panel">
+    <div class="menu-grid">
+      <div class="menu-item"><div class="item-name">Fenix Plate 🌟</div><div class="item-desc">Choice of 2 tacos, rice, beans, lettuce, and guacamole</div><div class="item-price">$13.99</div></div>
+      <div class="menu-item"><div class="item-name">3 Quesabirrias</div><div class="item-desc">Stewed beef, cheese, onion, cilantro, radishes, cucumber, lime & beef broth</div><div class="item-price">$15.00</div></div>
+      <div class="menu-item"><div class="item-name">5 Mini Tacos</div><div class="item-desc">Your choice of meat with onion, cilantro, radish, cucumber</div><div class="item-price">$11.99</div></div>
+      <div class="menu-item"><div class="item-name">Burrito</div><div class="item-desc">Choice of meat, lettuce, pico de gallo, rice, beans, Monterey Jack cheese, sour cream</div><div class="item-price">$11.99</div></div>
+      <div class="menu-item"><div class="item-name">Quesadilla</div><div class="item-desc">Choice of meat, lettuce, guacamole, sour cream, and pico de gallo</div><div class="item-price">$12.00</div></div>
+      <div class="menu-item"><div class="item-name">Enchiladas</div><div class="item-desc">3 corn tortillas, choice of meat, green sauce, sour cream and queso fresco</div><div class="item-price">$12.99</div></div>
+      <div class="menu-item"><div class="item-name">Pambazos</div><div class="item-desc">Bread dipped in guajillo, beans, lettuce, queso fresco, avocado, tomatoes, sour cream</div><div class="item-price">$13.50</div></div>
+      <div class="menu-item"><div class="item-name">Nachos con Carne</div><div class="item-desc">Chips with your choice of meat and all the fixings</div><div class="item-price">$12.50–$14.50</div></div>
+    </div>
+  </div>
+
+  <!-- DRINKS -->
+  <div id="drinks" class="menu-panel">
+    <div class="menu-grid">
+      <div class="menu-item"><div class="item-name">Horchata 🌟</div><div class="item-desc">All-natural agua fresca — the one everyone raves about</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Horchacoffee ☕</div><div class="item-desc">Horchata + coffee — a cult favorite. Try it once, crave it always.</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Watermelon Agua Fresca</div><div class="item-desc">All-natural, house made</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Pineapple Agua Fresca</div><div class="item-desc">All-natural, house made</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Cucumber w/ Spinach & Lime</div><div class="item-desc">Fresh, healthy, refreshing</div><div class="item-price">$6.00</div></div>
+      <div class="menu-item"><div class="item-name">Iced Coffee w/ Caramel</div><div class="item-desc">Cold & sweet</div><div class="item-price">$5.00</div></div>
+      <div class="menu-item"><div class="item-name">Mexican Coke</div><div class="item-desc">The real deal, made with cane sugar</div><div class="item-price">$4.00</div></div>
+      <div class="menu-item"><div class="item-name">Jarritos</div><div class="item-desc">Assorted flavors</div><div class="item-price">$4.00</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIALS -->
+<section class="specials" id="specials">
+  <div class="fade-in" style="text-align:center">
+    <p class="section-label">Don't Miss</p>
+    <h2 class="section-title">Fan <em>Favorites</em></h2>
+  </div>
+
+  <div class="specials-grid">
+    <div class="special-card fade-in">
+      <div class="special-num">01</div>
+      <span class="special-emoji">🌮</span>
+      <h3 class="special-name">Al Pastor</h3>
+      <p class="special-desc">Juicy, sweet, a little crispy on the edges. Served with onion, cilantro, pineapple and lime. Regulars call it the Beyoncé of the plate.</p>
+    </div>
+    <div class="special-card fade-in">
+      <div class="special-num">02</div>
+      <span class="special-emoji">🔥</span>
+      <h3 class="special-name">3 Quesabirrias</h3>
+      <p class="special-desc">Stewed beef, melted cheese, onion, cilantro — served with a side of rich beef broth for dipping. Pure taco magic.</p>
+    </div>
+    <div class="special-card fade-in">
+      <div class="special-num">03</div>
+      <span class="special-emoji">☕</span>
+      <h3 class="special-name">Horchata Coffee</h3>
+      <p class="special-desc">One sip and you'll understand why people come back just for this. Creamy horchata meets bold coffee in a cup that'll change your morning forever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews">
+  <div class="reviews-header fade-in">
+    <p class="section-label">What People Say</p>
+    <h2 class="section-title">The <em>Word</em> on the Street</h2>
+  </div>
+
+  <div style="overflow:hidden">
+    <div class="reviews-track">
+      <!-- set 1 -->
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Wonderful people and delicious tacos! This is a phenomenal business that keeps prices low for the community and over delivers every time I visit.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">I can not use words to express how amazing the birria 3 taco plate with consommé was. My mind was blown. I think I cried a little too.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">This is my hidden gem. I love their birria tacos, they never miss and their salsa is awesome too. Definitely recommend giving this place a shot.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Fantastic, every single time. The menu is 10/10 and always delivers. Get the migas plate!!!! The staff is incredibly friendly as well.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">The pastor was juicy with a nice char. My friends got the flautas — crispy outside, soft inside, with the most authentic rice I've ever had. 10/10 will be back.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">I went for a taco and accidentally ordered five. No regrets. The Al Pastor is the Beyoncé of the plate. And the horchata coffee? I blacked out from joy.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">HaveYouHeardOfATX.com</div>
+      </div>
+      <!-- set 2 (duplicate for loop) -->
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Wonderful people and delicious tacos! This is a phenomenal business that keeps prices low for the community and over delivers every time I visit.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">I can not use words to express how amazing the birria 3 taco plate with consommé was. My mind was blown. I think I cried a little too.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">This is my hidden gem. I love their birria tacos, they never miss and their salsa is awesome too. Definitely recommend giving this place a shot.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Fantastic, every single time. The menu is 10/10 and always delivers. Get the migas plate!!!! The staff is incredibly friendly as well.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">The pastor was juicy with a nice char. My friends got the flautas — crispy outside, soft inside, with the most authentic rice I've ever had. 10/10 will be back.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">I went for a taco and accidentally ordered five. No regrets. The Al Pastor is the Beyoncé of the plate. And the horchata coffee? I blacked out from joy.</p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">HaveYouHeardOfATX.com</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="location" id="location">
+  <div class="location-info fade-in">
+    <p class="section-label">Come Find Us</p>
+    <h2 class="section-title">Two <em>Locations</em></h2>
+
+    <div class="location-item">
+      <div class="location-icon">📍</div>
+      <div>
+        <div class="location-item-label">Address</div>
+        <div class="location-item-val">3409 E 5th St, Austin, TX 78702<br><span style="color:var(--muted);font-size:0.8rem">Also: 5012 E 7th St, Austin, TX 78702</span></div>
+      </div>
+    </div>
+
+    <div class="location-item">
+      <div class="location-icon">📞</div>
+      <div>
+        <div class="location-item-label">Phone</div>
+        <div class="location-item-val"><a href="tel:7373510518" style="color:var(--cream);text-decoration:none">(737) 351-0518</a></div>
+      </div>
+    </div>
+
+    <div class="location-item">
+      <div class="location-icon">🕐</div>
+      <div>
+        <div class="location-item-label">Hours</div>
+        <div class="hours-grid" style="margin-top:0.5rem">
+          <div class="hour-row"><span class="day">Mon – Sat</span><span>7:00 AM – 9:00 PM</span></div>
+          <div class="hour-row"><span class="day">Sunday</span><span>7:00 AM – 3:00 PM</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="location-item">
+      <div class="location-icon">🚗</div>
+      <div>
+        <div class="location-item-label">Services</div>
+        <div class="location-item-val">Dine-in · Takeout · Delivery · Dog Friendly · Wheelchair Accessible</div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="https://order.online/store/taqueria-fenix-25988259/" target="_blank" class="btn-primary">Order Online</a>
+      <a href="https://www.google.com/maps?q=3409+E+5th+St+Austin+TX" target="_blank" class="btn-outline">Get Directions</a>
+    </div>
+  </div>
+
+  <div class="map-placeholder fade-in">
+    <div class="map-pin">📍</div>
+    <div class="map-address">3409 E 5th St<br>East Austin, TX</div>
+    <a href="https://www.google.com/maps?q=3409+E+5th+St+Austin+TX" target="_blank" class="map-link">Open in Google Maps →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Fenix<span>🔥</span></div>
+    <div class="footer-tagline">Lo mejor de lo mejor, hecho con amor.</div>
+  </div>
+
+  <ul class="footer-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#location">Find Us</a></li>
+    <li><a href="tel:7373510518">Call Us</a></li>
+  </ul>
+
+  <div class="footer-social">
+    <a href="https://www.instagram.com/taqueriafenix_/" target="_blank" class="social-btn" title="Instagram">📷</a>
+    <a href="https://order.online/store/taqueria-fenix-25988259/" target="_blank" class="social-btn" title="Order Online">🛒</a>
+  </div>
+</footer>
+
+<script>
+  // Ember particles
+  function createEmbers() {
+    const container = document.getElementById('embers');
+    for (let i = 0; i < 25; i++) {
+      const e = document.createElement('div');
+      e.className = 'ember';
+      e.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${Math.random() * 4 + 1}px;
+        height: ${Math.random() * 4 + 1}px;
+        animation-duration: ${Math.random() * 8 + 5}s;
+        animation-delay: ${Math.random() * 8}s;
+        background: ${Math.random() > 0.5 ? '#E8400A' : '#F5B800'};
+      `;
+      container.appendChild(e);
+    }
+  }
+  createEmbers();
+
+  // Tab switching
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
